@@ -4,6 +4,7 @@ import Slider from "../components/Slider";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import Editor from "react-simple-wysiwyg";
 import useDataStore from "../components/useDataStore";
+
 import axios from "axios";
 //ts@ignore
 function Contentmodel({
@@ -13,23 +14,37 @@ function Contentmodel({
   setOpenModule: Dispatch<SetStateAction<boolean>>;
   Open: boolean;
 }) {
+   const addCard = useDataStore((state) => state.addCard);
  async function Posting() {
     try {
      const response = await axios.post(
       "http://localhost:3000/api/v1/content", // ✅ full backend URL
-      {
-        link: Link,
-        type: type,
-        title: Title,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`, // ✅ attach token
-          "Content-Type": "application/json",
+        {
+          link: Link,
+          type: type,
+          title: Title,
+          text:Content
         },
+        {
+          headers: {
+            authorization: `Bearer ${localStorage.getItem('token')}`, // ✅ attach token
+            "Content-Type": "application/json",
+          },
       }
     );
-     
+     const createdContent = response.data.message;
+    // console.log(createdContent._id)
+      const newCard = {
+      _id:createdContent._id,
+      title: createdContent.title,
+      type: createdContent.type,
+      content: createdContent.text,
+      url: Link,
+      date: new Date(),
+    };
+    console.log(newCard);
+    
+    addCard(newCard);
     } catch (err: any) {
       if (err.response) {
         console.log(err.response); // ✅ Works for backend error messages
@@ -38,8 +53,10 @@ function Contentmodel({
         console.error("Unexpected error", err);
       }
     }
+  
+
   }
-  const addCard = useDataStore((state) => state.addCard);
+ 
   const [type, setType] = useState<"url" | "docs" | "notes">("url");
   const [Title, setTitle] = useState("");
   const [Link, setLink] = useState("");
@@ -47,16 +64,10 @@ function Contentmodel({
 
   const submitHandler = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const newCard = {
-      title: Title,
-      type: type,
-      content: Content,
-      url: Link,
-      date: new Date(),
-    };
-    addCard(newCard);
+    
     Posting();
     setOpenModule(!Open);
+    console.log(Content)
     setTitle(""), setLink(""), setContent("");
   };
   return (
@@ -84,7 +95,7 @@ function Contentmodel({
               {type === "notes" || type === "docs" ? (
                 <div className="w-90 ">
                   <Editor
-                    value={Content}
+                    value={(Content).toString()}
                     onChange={(e) => setContent(e.target.value)}
                   />
                 </div>

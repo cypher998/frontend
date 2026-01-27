@@ -20,13 +20,18 @@ useEffect(() => {
         "Content-Type": "application/json"
       }
     });
-    console.log({"content":res.data})
+ console.log({"content":res.data})
     //addcard(res.data)
         const userContent = res.data.map((item: any) => ({
         title: item.title,
         type: item.type,
         url: item.link,
-        date: new Date(), // or use item.createdAt if available
+        date: new Date(),
+       _id:item._id,
+       content:item.text
+        
+           
+         // or use item.createdAt if available
       }));
       addcard(userContent)
   };
@@ -72,12 +77,14 @@ useEffect(() => {
           <div className="flex gap-4 mt-12 ">
           {cards.map((card ,index)=>{
            return (<Card 
+             _id={card._id}
             key={index}
             title={card.title} 
             type={card.type}
             content={card.content}
             url={card.url}
             date={new Date()}
+           
             
             />)
           })}

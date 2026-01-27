@@ -3,7 +3,7 @@ import Bin from "../assets/icons/Bin";
 import Goto from "../assets/icons/Goto";
 import File from "../assets/icons/File";
 import Expand from "../assets/icons/Expand";
-
+import parse from "html-react-parser";
 import {
   InstagramEmbed,
   YouTubeEmbed,
@@ -16,6 +16,7 @@ import useDataStore from "./useDataStore";
 import api from "../axios/instance";
 
 interface Cardprops {
+  _id:string
   key:number
   title: string;
   type: "url" | "docs" | "notes";
@@ -26,14 +27,19 @@ interface Cardprops {
 
 
 function Card(props: Cardprops) {
-const DelfromBackend=async ()=>{
-const res=await api.delete("/api/v1/contents",{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`,
+  const DelfromBackend=async ()=>{
 
-"Content-Type": "application/json",}}
-
-
-)
-}
+const response = await api.delete("/api/v1/contents", {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+    "Content-Type": "application/json",
+  },
+  data:{
+    contentId: props._id,
+  }, 
+});
+console.log(props._id)
+  }
  const removecard=useDataStore((state=>state.removeCard))
   const getFavicon = (url: string) => {
     const hostname = new URL(url).hostname;
@@ -64,9 +70,10 @@ const res=await api.delete("/api/v1/contents",{headers:{Authorization:`Bearer ${
   const render = () => {
     if (props.type === "notes" ||props.type==="docs") {
       return (
-        <div className="p-2">
+        <div className="p-2 prose">
           <p className="text-gray-700  text-justify  pointer-events-none whitespace-pre-wrap line-clamp-6 block">
-            {props.content}
+          {props.content && parse(props.content)}
+   
           </p>
         </div>
       );
@@ -158,7 +165,10 @@ const res=await api.delete("/api/v1/contents",{headers:{Authorization:`Bearer ${
               <Plusicon size="md" />
             </div>
             <div className="pr-2">
-              <Bin onClick={()=>{removecard(props.key)}}  className="cursor-pointer hover:text-gray-500" />
+              <Bin onClick={()=>{
+                DelfromBackend()
+                removecard(props._id);
+              }}  className="cursor-pointer hover:text-gray-500" />
             </div>
           </div>
         </div>

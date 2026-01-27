@@ -15,7 +15,7 @@ export default function Signin() {
       });
       
       localStorage.setItem("token" , response.data.token.toString())
-
+      console.log( response.data.token.toString())
       
     }catch(err:any){
         if(err){
